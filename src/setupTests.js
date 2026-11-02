@@ -3,3 +3,6 @@
 // expect(element).toHaveTextContent(/react/i)
 // learn more: https://github.com/testing-library/jest-dom
 import '@testing-library/jest-dom';
+
+// jsdom no implementa scrollTo; el panel admin lo llama al cambiar de vista.
+window.scrollTo = () => {};
