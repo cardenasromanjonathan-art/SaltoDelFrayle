@@ -1,70 +1,91 @@
-# Getting Started with Create React App
+# El Salto del Fraile
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Sitio web del restaurante El Salto del Fraile (La Herradura, Chorrillos) con panel de administración.
 
-## Available Scripts
+- **Frontend:** React (puerto 3000)
+- **Backend:** API con Node.js + Express (puerto 4000), en la carpeta `server/`
+- **Base de datos:** MySQL en Docker (puerto 3306) + phpMyAdmin (puerto 8080)
 
-In the project directory, you can run:
+## Requisitos
 
-### `npm start`
+Instala esto antes de empezar:
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+- [Node.js](https://nodejs.org) **versión 22 o superior**
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) (debe estar **abierto** cuando uses el proyecto)
+- [Git](https://git-scm.com)
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+## Instalación (solo la primera vez)
 
-### `npm test`
+Abre una terminal y ejecuta, uno por uno:
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+```powershell
+git clone https://github.com/cardenasromanjonathan-art/jonathan.git
+cd jonathan
+npm install
+copy .env.example .env
+docker compose up -d
+```
 
-### `npm run build`
+> En Mac o Linux usa `cp .env.example .env` en lugar de `copy`.
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+**No necesitas ninguna base de datos previa.** La primera vez que arranca, la API crea sola todas las tablas y las llena con datos de ejemplo (mesas, platos, reservas, mensajes). Cada persona tiene su propia base de datos en su computadora.
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+## Arrancar el proyecto
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+Necesitas **dos terminales** abiertas en la carpeta del proyecto:
 
-### `npm run eject`
+**Terminal 1 — la API:**
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+```powershell
+npm run api
+```
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+Debe decir `API lista en http://localhost:4000/api`.
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+**Terminal 2 — la web:**
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+```powershell
+npm start
+```
 
-## Learn More
+Se abre solo en http://localhost:3000.
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+La próxima vez solo tienes que abrir Docker Desktop, ejecutar `docker compose up -d` y luego los dos comandos de arriba.
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+## Entrar al panel de administración
 
-### Code Splitting
+1. Ve a http://localhost:3000/acceso
+2. Usa el correo y la contraseña que están en tu archivo `.env`. Por defecto son:
+   - **Correo:** `admin@admin.com.pe`
+   - **Contraseña:** `admin 123`
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+Puedes cambiarlos en el `.env` (`ADMIN_EMAIL` y `ADMIN_PASSWORD`) y reiniciar la API.
 
-### Analyzing the Bundle Size
+## Ver la base de datos (phpMyAdmin)
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+- http://localhost:8080
+- **Usuario:** `root`
+- **Contraseña:** la de `DB_PASSWORD` en tu `.env` (por defecto `cambia-esta-clave`)
 
-### Making a Progressive Web App
+## Problemas comunes
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+| Mensaje o problema | Solución |
+|---|---|
+| `No se pudo conectar a MySQL` | Docker Desktop no está abierto, o falta ejecutar `docker compose up -d`. |
+| `port is already allocated` o error con el puerto 3306 | Tienes otro MySQL encendido (por ejemplo el de XAMPP). Apágalo y vuelve a ejecutar `docker compose up -d`. |
+| `bad option: --env-file-if-exists` | Tu Node.js es antiguo. Instala la versión 22 o superior. |
+| El panel me saca y me pide iniciar sesión otra vez | Es normal cada vez que se reinicia la API: las sesiones se guardan en memoria. |
+| La web carga pero sin datos | La API (terminal 1) no está corriendo. |
 
-### Advanced Configuration
+## Estructura
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+```
+server/          API (index.js) y estructura de la base de datos (schema.sql)
+src/Components/  Pantallas de la web y del panel
+src/lib/         Conexión con la API (storageService.js) y datos del restaurante
+public/img/      Imágenes del sitio
+docker-compose.yml  MySQL + phpMyAdmin
+.env.example     Configuración de ejemplo (copiar como .env)
+```
 
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+Las imágenes que sube el administrador se guardan en `server/uploads/` y no se suben a GitHub: cada uno tiene las suyas.
