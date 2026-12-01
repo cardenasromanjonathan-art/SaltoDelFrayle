@@ -19,8 +19,8 @@ Instala esto antes de empezar:
 Abre una terminal y ejecuta, uno por uno:
 
 ```powershell
-git clone https://github.com/cardenasromanjonathan-art/jonathan.git
-cd jonathan
+git clone https://github.com/cardenasromanjonathan-art/SaltoDelFrayle.git
+cd SaltoDelFrayle
 npm install
 copy .env.example .env
 docker compose up -d
