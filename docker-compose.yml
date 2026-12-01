@@ -1,0 +1,32 @@
+# MySQL + phpMyAdmin para desarrollo (equivalente a XAMPP).
+# Arranque: docker compose up -d   →   phpMyAdmin en http://localhost:8080
+# Los datos de conexión salen del archivo .env (copia .env.example si no existe).
+# Nombre fijo: así el volumen de datos no cambia aunque se renombre la carpeta.
+name: proyectoweb2025
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
+      MYSQL_DATABASE: ${DB_NAME}
+    ports:
+      - "127.0.0.1:3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${DB_PASSWORD}"]
+      interval: 5s
+      retries: 20
+
+  phpmyadmin:
+    image: phpmyadmin:5.2
+    environment:
+      PMA_HOST: mysql
+    ports:
+      - "127.0.0.1:8080:80"
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+volumes:
+  mysql-data:

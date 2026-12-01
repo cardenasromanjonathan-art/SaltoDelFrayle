@@ -11,6 +11,7 @@ import SiteContentsWorkspaceSection from './SiteContentsWorkspaceSection'
 import PageEditorWorkspaceSection from './PageEditorWorkspaceSection'
 import InboxWorkspaceSection from './InboxWorkspaceSection'
 import GroupReservationsWorkspaceSection from './GroupReservationsWorkspaceSection'
+import { MenuWorkspaceSection, TablesWorkspaceSection } from './CatalogWorkspaceSection'
 import { siteContents } from './AdminSampleData'
 import { getReservations, getMessages, getJobApplications } from '../lib/storageService'
 
@@ -106,6 +107,10 @@ export default function AdminPanelSection() {
         )
       case 'reservations':
         return <GroupReservationsWorkspaceSection reservations={reservations} />
+      case 'menu':
+        return <MenuWorkspaceSection />
+      case 'tables':
+        return <TablesWorkspaceSection />
       case 'media':
         return (
           <SiteContentsWorkspaceSection

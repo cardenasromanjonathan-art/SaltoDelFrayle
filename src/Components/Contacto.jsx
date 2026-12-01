@@ -15,15 +15,16 @@ export const Contacto = () => {
   const [submitted, setSubmitted] = useState(false);
   const [savedId, setSavedId] = useState(null);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    const saved = saveMessage({
+    const saved = await saveMessage({
       name: formData.nombre,
       email: formData.email,
       phone: formData.telefono,
       subject: `Reserva / Consulta (${formData.personas} personas)`,
       message: `${formData.mensaje} ${formData.fecha ? `[Fecha prevista: ${formData.fecha}]` : ''}`,
     });
+    if (!saved) return;
     setSavedId(saved.id);
     setSubmitted(true);
   };

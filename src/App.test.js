@@ -1,8 +1,17 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import App from './App';
-import { startAdminSession } from './lib/adminAuth';
 
+// La API se simula: el login solo acepta la contraseña configurada y el resto devuelve listas vacías.
 beforeEach(() => {
+  window.fetch = async (url, options = {}) => {
+    if (url === '/api/login') {
+      const { password } = JSON.parse(options.body);
+      return password === 'admin 123'
+        ? { ok: true, status: 200, json: async () => ({ token: 'token-de-prueba' }) }
+        : { ok: false, status: 401, json: async () => ({ error: 'El correo o la contraseña no son correctos.' }) };
+    }
+    return { ok: true, status: 200, json: async () => [] };
+  };
   window.sessionStorage.clear();
   window.history.pushState({}, '', '/');
 });
@@ -25,7 +34,7 @@ test('public navigation opens the administrative login', () => {
   expect(screen.getByRole('heading', { name: 'Acceso administrativo' })).toBeInTheDocument();
 });
 
-test('administrative login accepts the configured credentials', () => {
+test('administrative login accepts the configured credentials', async () => {
   window.history.pushState({}, '', '/acceso');
   render(<App />);
 
@@ -37,10 +46,10 @@ test('administrative login accepts the configured credentials', () => {
   });
   fireEvent.click(screen.getByRole('button', { name: 'Iniciar sesión' }));
 
-  expect(screen.getByRole('heading', { name: 'Buen día, Administrador' })).toBeInTheDocument();
+  expect(await screen.findByRole('heading', { name: 'Buen día, Administrador' })).toBeInTheDocument();
 });
 
-test('administrative login rejects incorrect credentials', () => {
+test('administrative login rejects incorrect credentials', async () => {
   window.history.pushState({}, '', '/acceso');
   render(<App />);
 
@@ -52,6 +61,7 @@ test('administrative login rejects incorrect credentials', () => {
   });
   fireEvent.click(screen.getByRole('button', { name: 'Iniciar sesión' }));
 
+  expect(await screen.findByText('El correo o la contraseña no son correctos.')).toBeInTheDocument();
   expect(screen.getByRole('status')).toHaveTextContent('El correo o la contraseña no son correctos.');
 });
 
@@ -63,7 +73,7 @@ test('admin route redirects visitors without a session to login', () => {
 });
 
 test('admin navigation opens the reservations workspace', () => {
-  startAdminSession();
+  window.sessionStorage.setItem('admin-session', 'token-de-prueba');
   window.history.pushState({}, '', '/admin');
   render(<App />);
   fireEvent.click(screen.getByRole('button', { name: /^Reservas/ }));

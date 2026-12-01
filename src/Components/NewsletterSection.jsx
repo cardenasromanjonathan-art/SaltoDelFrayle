@@ -44,13 +44,13 @@ export const NewsletterSection = () => {
     }));
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
-    saveSubscriber({
+    const saved = await saveSubscriber({
       name: formData.name,
       email: formData.email,
     });
-    setIsSubscribed(true);
+    if (saved) setIsSubscribed(true);
   };
 
   return (

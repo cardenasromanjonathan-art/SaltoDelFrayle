@@ -4,7 +4,15 @@ import { useState } from 'react'
 import { BriefcaseBusiness, Check, CircleCheck, Mail, Users, Download, Trash2 } from 'lucide-react'
 import { cn } from '../lib/utils'
 import { FilterSelect, Panel, PrimaryButton, SearchField, StatusBadge } from './AdminUiElements'
-import { getJobApplications, getSubscribers, exportToCSV, deleteMessage } from '../lib/storageService'
+import {
+  getJobApplications,
+  getSubscribers,
+  getMessages,
+  exportToCSV,
+  deleteMessage,
+  markMessageRead,
+  toggleMessageAttended,
+} from '../lib/storageService'
 
 const contactStatusMeta = {
   pending: { label: 'Pendiente', tone: 'draft' },
@@ -106,22 +114,17 @@ export default function InboxWorkspaceSection({ messages = [], onMessagesChange,
 
   const selectMessage = (id) => {
     setSelectedId(id)
-    onMessagesChange(messages.map((m) => (m.id === id ? { ...m, read: true } : m)))
+    if (!messages.find((m) => m.id === id)?.read) markMessageRead(id)
   }
 
   const toggleAttended = () => {
-    onMessagesChange(
-      messages.map((m) =>
-        m.id === selectedId ? { ...m, status: m.status === 'attended' ? 'pending' : 'attended' } : m,
-      ),
-    )
+    toggleMessageAttended(selectedId)
   }
 
-  const handleDeleteMessage = (id) => {
+  const handleDeleteMessage = async (id) => {
     if (window.confirm('¿Deseas eliminar este mensaje?')) {
-      const updated = deleteMessage(id)
-      onMessagesChange(updated)
-      if (selectedId === id) setSelectedId(updated[0]?.id)
+      await deleteMessage(id)
+      if (selectedId === id) setSelectedId(getMessages()[0]?.id)
     }
   }
 

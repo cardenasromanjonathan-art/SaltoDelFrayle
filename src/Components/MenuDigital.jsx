@@ -1,6 +1,6 @@
 // src/Components/MenuDigital.jsx
 import React, { useState, useMemo } from 'react';
-import { getMenuItems } from '../lib/storageService';
+import { getMenuItems, useStorageVersion } from '../lib/storageService';
 import {
   Search,
   Sparkles,
@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
-const categories = [
+export const categories = [
   { id: 'all', label: 'Toda la Carta' },
   { id: 'ceviches', label: 'Ceviches & Tiraditos' },
   { id: 'marinos', label: 'Pescados & Mariscos' },
@@ -37,7 +37,9 @@ export const MenuDigital = () => {
   const [onlyRecommended, setOnlyRecommended] = useState(false);
   const [selectedDish, setSelectedDish] = useState(null);
 
-  const menuItems = useMemo(() => getMenuItems(), []);
+  const dataVersion = useStorageVersion();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- dataVersion recalcula al llegar datos de la API
+  const menuItems = useMemo(() => getMenuItems(), [dataVersion]);
 
   const filteredItems = useMemo(() => {
     return menuItems.filter((item) => {

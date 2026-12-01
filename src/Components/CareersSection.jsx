@@ -18,16 +18,16 @@ export const CareersSection = () => {
     profile: "",
   });
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
-    saveJobApplication({
+    const saved = await saveJobApplication({
       name: formData.name,
       email: formData.email,
       phone: formData.phone,
       position: formData.position,
       message: formData.profile,
     });
-    setIsSubmitted(true);
+    if (saved) setIsSubmitted(true);
   };
 
   const closeRegistration = () => {

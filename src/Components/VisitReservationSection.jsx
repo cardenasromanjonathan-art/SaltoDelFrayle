@@ -1,6 +1,6 @@
 // src/Components/VisitReservationSection.jsx
 import React, { useState, useMemo, useEffect } from "react";
-import { saveReservation, getTableStatusList } from "../lib/storageService";
+import { saveReservation, getTableStatusList, useStorageVersion } from "../lib/storageService";
 import { todayLocalISO } from "../lib/utils";
 import {
   CheckCircle2,
@@ -81,6 +81,7 @@ export const VisitReservationSection = () => {
   });
 
   const [confirmedReservation, setConfirmedReservation] = useState(null);
+  const dataVersion = useStorageVersion();
 
   // Consultar disponibilidad en tiempo real para la fecha, turno y zona seleccionados
   const tableStatusList = useMemo(() => {
@@ -89,7 +90,8 @@ export const VisitReservationSection = () => {
       time: formData.time,
       zone: formData.zone,
     });
-  }, [formData.date, formData.time, formData.zone]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- dataVersion recalcula al llegar datos de la API
+  }, [formData.date, formData.time, formData.zone, dataVersion]);
 
   // Si la mesa seleccionada ya no está disponible o no pertenece a la zona, auto-seleccionar una libre
   useEffect(() => {
@@ -122,7 +124,7 @@ export const VisitReservationSection = () => {
     setConfirmedReservation(null);
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (!formData.tableId) {
@@ -144,7 +146,7 @@ export const VisitReservationSection = () => {
         ? operationCode.trim() || `YAPE-${Math.floor(100000 + Math.random() * 900000)}`
         : `CARD-${Math.floor(100000 + Math.random() * 900000)}`;
 
-    const newRes = saveReservation({
+    const newRes = await saveReservation({
       ...formData,
       dateFormatted,
       dateKey: dateParts[2],
@@ -154,7 +156,7 @@ export const VisitReservationSection = () => {
       paymentReference: paymentRef,
     });
 
-    setConfirmedReservation(newRes);
+    if (newRes) setConfirmedReservation(newRes);
   };
 
   const handleSendToWhatsApp = () => {

@@ -2,10 +2,11 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { UtensilsCrossed, ArrowRight } from "lucide-react";
-import { initialMenuData } from "../lib/storageService";
+import { getMenuItems, useStorageVersion } from "../lib/storageService";
 
 export const MenuHighlightsSection = () => {
-  const highlights = initialMenuData.slice(0, 3);
+  useStorageVersion(); // vuelve a dibujar cuando llegan los platos de la API
+  const highlights = getMenuItems().slice(0, 3);
 
   return (
     <section
@@ -60,7 +61,7 @@ export const MenuHighlightsSection = () => {
             <div>
               <div className="flex items-center justify-between mb-3">
                 <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#e5b869] text-[#213b3d]">
-                  {dish.tags[0]}
+                  {dish.tags?.[0] || "Carta"}
                 </span>
                 <span className="font-serif font-bold text-[#f6f3ed] text-lg">
                   S/ {dish.price.toFixed(2)}

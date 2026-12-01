@@ -1,4 +1,4 @@
-import { CalendarDays, Files, Images, Inbox, LayoutGrid, LogOut, Settings2, X } from 'lucide-react'
+import { Armchair, CalendarDays, Files, Images, Inbox, LayoutGrid, LogOut, Settings2, UtensilsCrossed, X } from 'lucide-react'
 import { cn } from '../lib/utils'
 import { BrandWordmark } from './AdminUiElements'
 
@@ -6,6 +6,8 @@ export const adminNavigationItems = [
   { id: 'dashboard', label: 'Resumen', icon: LayoutGrid },
   { id: 'contents', label: 'Contenidos del sitio', icon: Files, countKey: 'drafts' },
   { id: 'reservations', label: 'Reservas', icon: CalendarDays, countKey: 'reservations' },
+  { id: 'menu', label: 'Carta', icon: UtensilsCrossed },
+  { id: 'tables', label: 'Mesas', icon: Armchair },
   { id: 'inbox', label: 'Bandeja de entradas', icon: Inbox, countKey: 'unread' },
   { id: 'media', label: 'Recursos multimedia', icon: Images },
   { id: 'settings', label: 'Configuración', icon: Settings2 },

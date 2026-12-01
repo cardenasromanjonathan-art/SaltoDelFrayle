@@ -27,6 +27,7 @@ import {
   checkCancellationRefundEligibility,
   processAdminCancellation,
   reassignReservationTable,
+  useStorageVersion,
 } from '../lib/storageService'
 import { todayLocalISO } from '../lib/utils'
 
@@ -86,6 +87,7 @@ export function GroupReservationsWorkspaceSection({ reservations = [] }) {
   const [mapDate, setMapDate] = useState(todayLocalISO())
   const [mapTime, setMapTime] = useState('1:30 pm')
   const [mapZoneFilter, setMapZoneFilter] = useState('all')
+  const dataVersion = useStorageVersion()
 
   const visibleReservations = reservations.filter((r) => {
     const matchStatus = statusFilter === 'all' || r.status === statusFilter
@@ -105,7 +107,8 @@ export function GroupReservationsWorkspaceSection({ reservations = [] }) {
       time: mapTime,
       zone: mapZoneFilter === 'all' ? null : mapZoneFilter,
     })
-  }, [mapDate, mapTime, mapZoneFilter])
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- dataVersion recalcula al llegar datos de la API
+  }, [mapDate, mapTime, mapZoneFilter, dataVersion])
 
   // Mesas disponibles para reasignar a la reserva seleccionada
   const availableTablesForReassign = useMemo(() => {
@@ -115,7 +118,8 @@ export function GroupReservationsWorkspaceSection({ reservations = [] }) {
       time: reassignModalReservation.time,
     })
     return list.filter((t) => t.isAvailable || t.id === reassignModalReservation.tableId)
-  }, [reassignModalReservation])
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- dataVersion recalcula al llegar datos de la API
+  }, [reassignModalReservation, dataVersion])
 
   const handleStatusChange = (id, newStatus) => {
     const newDepState = newStatus === 'confirmed' ? 'Garantía Confirmada' : newStatus === 'cancelled' ? 'Cancelado' : 'Pendiente'

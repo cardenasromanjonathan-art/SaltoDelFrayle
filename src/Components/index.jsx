@@ -6,7 +6,8 @@ import { useNavigate } from "react-router-dom";
 import { ArrowRight, ArrowUpRight, Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
 import AdminPanelSection from "./AdminPanelSection";
 import { BrandWordmark } from "./AdminUiElements";
-import { ADMIN_EMAIL, ADMIN_PASSWORD, startAdminSession } from "../lib/adminAuth";
+import { loginAdmin } from "../lib/adminAuth";
+import { loadAll } from "../lib/storageService";
 
 // ─── Assets decorativos (Acceso) ──────────────────────────────────────────────
 // ─── EditorDeInicio ───────────────────────────────────────────────────────────
@@ -20,14 +21,15 @@ export const Acceso = () => {
     const [showPassword, setShowPassword] = useState(false);
     const [statusMessage, setStatusMessage] = useState("");
 
-    const handleSubmit = (event) => {
+    const handleSubmit = async (event) => {
         event.preventDefault();
-        if (email.trim().toLowerCase() !== ADMIN_EMAIL || password !== ADMIN_PASSWORD) {
-            setStatusMessage("El correo o la contraseña no son correctos.");
+        const error = await loginAdmin(email.trim(), password);
+        if (error) {
+            setStatusMessage(error);
             return;
         }
 
-        startAdminSession();
+        await loadAll().catch(() => {});
         navigate("/admin");
     };
 
