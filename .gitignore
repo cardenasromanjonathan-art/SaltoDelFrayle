@@ -26,3 +26,6 @@ yarn-error.log*
 .env
 server/*.db
 server/uploads/
+
+# Configuración local de Claude (solo para el editor)
+.claude/
