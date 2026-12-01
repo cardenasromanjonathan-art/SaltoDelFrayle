@@ -27,5 +27,6 @@ yarn-error.log*
 server/*.db
 server/uploads/
 
-# Configuración local de Claude (solo para el editor)
+# Configuración local de los editores (Claude, VS Code)
 .claude/
+.vscode/
